@@ -1,7 +1,9 @@
 # Centoid Finder
 This app lets you find the largest centroid using a combination of color and threshold fields. 
 
-# How to setup
+[gif]
+
+# * How to setup *
 This program uses two programs seperate programs that utilize a backend and frontend with a framework called ffmpeg.
 
 ## FFmpeg download and setup (Mac and Linux)
@@ -35,7 +37,7 @@ This program uses two programs seperate programs that utilize a backend and fron
 - Drag your videos into that folder and they should show up in the opened webapp
 - Once the video is added to sampleInput, you can select the video in the webapp
 
-## Navigating the webapp
+# * Navigating the webapp *
 - Select `Click to preview video` to select a specific video
 - Once selected, you will see the orginal video, and the binarized image
 - Use the color picker to select the object you want to track
