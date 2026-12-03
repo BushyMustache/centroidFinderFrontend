@@ -1,28 +1,61 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 export default function useVideos() {
     const [videos, setVideos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        async function fetchVideos() {
-            try {
-                const response = await fetch('/api/videos');
+    const fetchVideos = useCallback(async () => {
+        setLoading(true);
+        setError(null);
 
-                if (!response.ok) throw new Error("Failed to fetch videos");
+        try {
+        const response = await fetch('/api/videos');
 
-                const data = await response.json();
-                setVideos(data);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
+        if (!response.ok) {
+            throw new Error('Failed to fetch videos');
         }
 
-        fetchVideos();
+        const data = await response.json();
+
+        setVideos(data);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
     }, []);
 
-    return { videos, loading, error };
+    useEffect(() => {
+        fetchVideos()
+    }, [fetchVideos])
+
+    return {
+        videos,
+        loading,
+        error,
+        refreshVideos: fetchVideos,
+    }
 }
+
+    // useEffect(() => {
+    //     async function fetchVideos() {
+    //         try {
+    //             const response = await fetch('/api/videos');
+
+    //             if (!response.ok) throw new Error("Failed to fetch videos");
+
+    //             const data = await response.json();
+    //             setVideos(data);
+    //         } catch (err) {
+    //             setError(err.message);
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     }
+
+    //     fetchVideos();
+    // }, []);
+
+    // return { videos, loading, error };
+// }
