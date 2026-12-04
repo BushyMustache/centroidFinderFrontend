@@ -18,7 +18,11 @@ export default function VideoPreview() {
     const [jobId, setJobId] = useState(null)
     const [processError, setProcessError] = useState(null)
     const [timestamp, setTimestamp] = useState(0)
-    const [duration, setDuration] = useState(0) 
+    const [duration, setDuration] = useState(0)
+    const [sourceColor, setSourceColor] = useState(null)
+    const [replacementColor, setReplacementColor] = useState('#00ff00')
+    const [replacementThreshold, setReplacementThreshold] = useState(30)
+    const [replacementEnabled, setReplacementEnabled] = useState(false)
 
     const imageRef = useRef(null);
     const canvasRef = useRef(null);
@@ -83,45 +87,72 @@ export default function VideoPreview() {
     }, [filename]);
 
     async function handleProcessVideo() {
-    if (processing || jobId) return;
+        if (processing || jobId) return;
 
-    setProcessing(false);
-    setProcessError(null);
-    setJobId(null);
-
-    try {
-        const color = targetColor.replace('#', '');
-
-        const params = new URLSearchParams({
-        targetColor: color,
-        threshold: String(threshold),
-        });
-
-        const url =
-        `/api/process/${encodeURIComponent(filename)}?${params}`
-
-        const response = await fetch(url, {
-        method: 'POST',
-        });
-
-        if (!response.ok) {
-        throw new Error(
-            `Failed to start processing (HTTP ${response.status})`
-            );
-        };
-
-        const data = await response.json();
-
-        if (!data.jobId) {
-            throw new Error('Backend did not return a job ID');
-        };
-
-        setJobId(data.jobId);
-    } catch (error) {
-        setProcessError(error.message);
-    } finally {
         setProcessing(false);
-        }
+        setProcessError(null);
+        setJobId(null);
+
+        try {
+            const color = targetColor.replace('#', '');
+
+            const params = new URLSearchParams({
+            targetColor: color,
+            threshold: String(threshold),
+            });
+
+            const url =
+            `/api/process/${encodeURIComponent(filename)}?${params}`
+
+            const response = await fetch(url, {
+            method: 'POST',
+            });
+
+            if (!response.ok) {
+            throw new Error(
+                `Failed to start processing (HTTP ${response.status})`
+                );
+            };
+
+            const data = await response.json();
+
+            if (!data.jobId) {
+                throw new Error('Backend did not return a job ID');
+            };
+
+            setJobId(data.jobId);
+        } catch (error) {
+            setProcessError(error.message);
+        } finally {
+            setProcessing(false);
+            }
+    }
+
+    function handleImageClick(event) {
+        const image = imageRef.current
+
+        if (!image || !image.complete || !image.naturalWidth) return
+        const rect = image.getBoundingClientRect()
+
+        const x = Math.floor((event.clientX - rect.left) * (image.naturalWidth / rect.width))
+        const y = Math.floor((event.clientY - rect.top) * (image.naturalHeight / rect.height))
+
+        const canvas = document.createElement('canvas')
+
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+
+        const context = canvas.getContext('2d')
+
+        context.drawImage(image, 0, 0)
+
+        const pixel = context.getImageData(x, y, 1, 1).data
+
+        const hexColor = '#' + [pixel[0], pixel[1], pixel[2]]
+            .map(value => value.toString(16).padStart(2, '0'))
+            .join('')
+
+        setSourceColor(hexColor)
     }
 
     return (
@@ -161,12 +192,24 @@ export default function VideoPreview() {
         <div className="preview-panel">
             <h3>Original Image</h3>
             <img
-            ref={imageRef}
-            src={thumbnailUrl}
-            alt="Original video frame"
-            onLoad={updatePreview}
+                ref={imageRef}
+                src={thumbnailUrl}
+                onLoad={updatePreview}
+                onClick={handleImageClick}
+                className="selectable-thumbnail"
+                alt="Original video frame"
             />
         </div>
+        {sourceColor && (
+            <div className="selected-color">
+                <div
+                    className="color-swatch"
+                    style={{ backgroundColor: sourceColor }}
+                />
+
+                <span>Selected color: {sourceColor}</span>
+            </div>
+        )}
 
         <div className="preview-panel">
             <h3>Binarized Preview</h3>

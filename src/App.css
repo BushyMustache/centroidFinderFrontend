@@ -245,6 +245,24 @@ a {
   background: #020202;
 }
 
+.selectable-thumbnail {
+    cursor: crosshair;
+}
+
+.selected-color {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.color-swatch {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #475569;
+    border-radius: 6px;
+}
+
 /* Original + processed image */
 
 .image-container {
