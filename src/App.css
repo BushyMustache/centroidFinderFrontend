@@ -66,6 +66,7 @@ a {
 .library-brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
 }
 

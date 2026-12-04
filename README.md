@@ -1,4 +1,4 @@
-# Centoid Finder
+# Centroid Finder
 This app lets you find the largest centroid using a combination of color and threshold fields. 
 
 [gif]

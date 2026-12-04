@@ -1,8 +1,9 @@
 import useVideos from '../hooks/useVideos'
 import VideoCard from '../components/VideoCard'
+import UploadVideo from '../components/UploadVideo'
 
 function VideoChooser() {
-  const { videos, loading, error } = useVideos()
+  const { videos, loading, error, refreshVideos } = useVideos()
 
   return (
     <main className="video-library">
@@ -11,6 +12,7 @@ function VideoChooser() {
           <div>
             <h2>Centroid Finder</h2>
           </div>
+          <UploadVideo onUploadSuccess={refreshVideos}/>
         </div>
       </header>
 
