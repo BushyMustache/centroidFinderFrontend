@@ -55,7 +55,7 @@ export default function UploadVideo({ onUploadSuccess }) {
         disabled={uploading}
         onClick={() => fileInputRef.current.click()}
       >
-        {uploading ? 'Uploading...' : '+ Upload Video'}
+        {uploading ? 'Uploading...' : 'Upload Video'}
       </button>
 
       {error && (
