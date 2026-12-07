@@ -10,7 +10,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/videos"/>} />
+        <Route path="/" element={<Navigate to="/videos" replace />} />
         <Route path="/videos" element={<VideoChooser />} />
         <Route path="/preview/:filename" element={<VideoPreview />} />
       </Routes>

@@ -170,7 +170,7 @@ export default function VideoPreview() {
 
         <video
             key={filename}
-            src={`/videos/${encodeURIComponent(filename)}`}
+            src={`/video-files/${encodeURIComponent(filename)}`} controls
             preload="metadata"
             style={{ display: 'none' }}
             onLoadedMetadata={(event) => {
