@@ -8,6 +8,7 @@ import DetectionInfo from '../components/DetectionInfo';
 import ProcessButton from '../components/ProcessButton'
 import JobStatus from '../components/JobStatus';
 import TimestampSelector from '../components/TimestampSelector';
+import ColorReplacement from '../components/ColorReplacement';
 
 export default function VideoPreview() {
     const { filename } = useParams();
@@ -90,7 +91,7 @@ export default function VideoPreview() {
     async function handleProcessVideo() {
         if (processing || jobId) return;
 
-        setProcessing(false);
+        setProcessing(true);
         setProcessError(null);
         setJobId(null);
 
@@ -176,7 +177,7 @@ export default function VideoPreview() {
                 0, 0, canvas.width, canvas.height
             );
 
-            replaceColor(imageData, sourceColor, color, threshold);
+            replaceColor(imageData, sourceColor, color, replacementThreshold);
 
             context.putImageData(imageData, 0, 0);
 
@@ -248,9 +249,11 @@ export default function VideoPreview() {
             </div>
         </div>
 
-        <button type="button" onClick={handleReplacementColorChange}>
-            Test Color Replacement
-        </button>
+        <ColorReplacement
+            sourceColor={sourceColor}
+            replacementColor={replacementColor}
+            onReplacementColorChange={handleReplacementColorChange}
+        />
 
         <div className="processing-controls">
             <ColorPicker
