@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { processImage, imageDataToBinaryArray, findConnectedGroups, } from '../utils/imageProcessing';
+import { replaceColor } from '../utils/colorReplacement';
 import ColorPicker from '../components/ColorPicker';
 import ThresholdSlider from '../components/ThresholdSlider';
 import DetectionInfo from '../components/DetectionInfo';
@@ -155,6 +156,36 @@ export default function VideoPreview() {
         setSourceColor(hexColor)
     }
 
+    const handleReplacementColorChange = (color) => {
+        setReplacementColor(color);
+
+        if (!sourceColor || !thumbnailUrl) return;
+
+        const originalImage = new Image();
+
+        originalImage.onload = () => {
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            canvas.width = originalImage.naturalWidth;
+            canvas.height = originalImage.naturalHeight;
+
+            context.drawImage(originalImage, 0, 0);
+
+            const imageData = context.getImageData(
+                0, 0, canvas.width, canvas.height
+            );
+
+            replaceColor(imageData, sourceColor, color, threshold);
+
+            context.putImageData(imageData, 0, 0);
+
+            imageRef.current.src = canvas.toDataURL("image/png");
+        };
+
+        originalImage.src = thumbnailUrl;
+    };
+
     return (
     <div className="video-preview">
 
@@ -189,44 +220,48 @@ export default function VideoPreview() {
         />
 
         <div className="image-container">
-        <div className="preview-panel">
-            <h3>Original Image</h3>
-            <img
-                ref={imageRef}
-                src={thumbnailUrl}
-                onLoad={updatePreview}
-                onClick={handleImageClick}
-                className="selectable-thumbnail"
-                alt="Original video frame"
-            />
-        </div>
-        {sourceColor && (
-            <div className="selected-color">
-                <div
-                    className="color-swatch"
-                    style={{ backgroundColor: sourceColor }}
+            <div className="preview-panel">
+                <h3>Original Image</h3>
+                <img
+                    ref={imageRef}
+                    src={thumbnailUrl}
+                    onLoad={updatePreview}
+                    onClick={handleImageClick}
+                    className="selectable-thumbnail"
+                    alt="Original video frame"
                 />
-
-                <span>Selected color: {sourceColor}</span>
             </div>
-        )}
+            {sourceColor && (
+                <div className="selected-color">
+                    <div
+                        className="color-swatch"
+                        style={{ backgroundColor: sourceColor }}
+                    />
 
-        <div className="preview-panel">
-            <h3>Binarized Preview</h3>
-            <canvas ref={canvasRef} />
+                    <span>Selected color: {sourceColor}</span>
+                </div>
+            )}
+
+            <div className="preview-panel">
+                <h3>Binarized Preview</h3>
+                <canvas ref={canvasRef} />
+            </div>
         </div>
-        </div>
+
+        <button type="button" onClick={handleReplacementColorChange}>
+            Test Color Replacement
+        </button>
 
         <div className="processing-controls">
-        <ColorPicker
-            color={targetColor}
-            onColorChange={setTargetColor}
-        />
+            <ColorPicker
+                color={targetColor}
+                onColorChange={setTargetColor}
+            />
 
-        <ThresholdSlider
-            threshold={threshold}
-            onThresholdChange={setThreshold}
-        />
+            <ThresholdSlider
+                threshold={threshold}
+                onThresholdChange={setThreshold}
+            />
         </div>
 
         <DetectionInfo detectionInfo={detectionInfo} />
