@@ -8,6 +8,7 @@ This app lets you find the largest group of pixels (centroid) using a combinatio
 - Processing may be slow with longer/larger videos
 - Video processing is fastest with videos 720p and below
 - To reprocess a video, you must restart the browser
+- Videos cannot be deleted from the frontend, you must go into the backends `core/server/sampleInput` folder to delete videos
 
 # How to setup 
 This program uses two programs seperate programs that utilize a backend and frontend with a framework called ffmpeg.
