@@ -35,7 +35,6 @@ export default function ColorReplacement({sourceColor, replacementColor, onRepla
                 </div>
             </div>
 
-            {/* Replacement threshold outside replacement-colors */}
             <div className="replacement-threshold">
                 <label>
                     Replacement Threshold: {replacementThreshold}

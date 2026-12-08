@@ -90,8 +90,61 @@ export default function VideoPreview() {
     }, [filename]);
 
     useEffect(() => {
-        setModifiedThumbnailUrl(null);
-    }, [thumbnailUrl]);
+        if (!sourceColor || !thumbnailUrl) {
+            setModifiedThumbnailUrl(null);
+            return;
+        }
+
+        let cancelled = false;
+        const originalImage = new Image();
+
+        originalImage.onload = () => {
+            if (cancelled) return;
+
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = originalImage.naturalWidth;
+            canvas.height = originalImage.naturalHeight;
+
+            context.drawImage(originalImage, 0, 0);
+
+            const imageData = context.getImageData(
+                0, 0, canvas.width, canvas.height
+            );
+
+            replaceColor(
+                imageData,
+                sourceColor,
+                replacementColor,
+                replacementThreshold
+            );
+
+            context.putImageData(imageData, 0, 0);
+            setModifiedThumbnailUrl(
+                canvas.toDataURL('image/png')
+            );
+        };
+
+        originalImage.onerror = () => {
+            if (!cancelled) {
+                setModifiedThumbnailUrl(null);
+            }
+        };
+
+        originalImage.src = thumbnailUrl;
+        return () => {
+            cancelled = true;
+            originalImage.onload = null;
+            originalImage.onerror = null;
+        };
+
+    }, [
+        sourceColor,
+        replacementColor,
+        replacementThreshold,
+        thumbnailUrl
+    ]);
 
     async function handleProcessVideo() {
         if (processing || jobId) return;
@@ -164,36 +217,8 @@ export default function VideoPreview() {
 
     const handleReplacementColorChange = (color) => {
         if (typeof color !== 'string') return;
+
         setReplacementColor(color);
-        if (!sourceColor || !thumbnailUrl) return;
-        const originalImage = new Image();
-
-        originalImage.onload = () => {
-            const canvas = document.createElement("canvas");
-            const context = canvas.getContext("2d");
-            canvas.width = originalImage.naturalWidth;
-            canvas.height = originalImage.naturalHeight;
-
-            context.drawImage(originalImage, 0, 0);
-
-            const imageData = context.getImageData(
-                0, 0, canvas.width, canvas.height
-            );
-
-            replaceColor(
-                imageData,
-                sourceColor,
-                color,
-                replacementThreshold
-            );
-
-            context.putImageData(imageData, 0, 0);
-            setModifiedThumbnailUrl(
-                canvas.toDataURL("image/png")
-            );
-        };
-
-        originalImage.src = thumbnailUrl;
     };
 
     return (
@@ -230,6 +255,7 @@ export default function VideoPreview() {
         <div className="image-container">
             <div className="preview-panel">
                 <h3>Original Image</h3>
+                
                 <img
                     ref={imageRef}
                     src={modifiedThumbnailUrl || thumbnailUrl}
