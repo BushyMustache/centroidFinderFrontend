@@ -90,7 +90,7 @@ export default function VideoPreview() {
     }, [filename]);
 
     useEffect(() => {
-        if (!sourceColor || !thumbnailUrl) {
+        if (!replacementEnabled || !sourceColor || !thumbnailUrl) {
             setModifiedThumbnailUrl(null);
             return;
         }
@@ -143,7 +143,8 @@ export default function VideoPreview() {
         sourceColor,
         replacementColor,
         replacementThreshold,
-        thumbnailUrl
+        thumbnailUrl,
+        replacementEnabled
     ]);
 
     async function handleProcessVideo() {
@@ -189,6 +190,7 @@ export default function VideoPreview() {
     }
 
     function handleImageClick(event) {
+        if (!replacementEnabled) return;
         const image = imageRef.current
 
         if (!image || !image.complete || !image.naturalWidth) return
@@ -219,6 +221,14 @@ export default function VideoPreview() {
         if (typeof color !== 'string') return;
 
         setReplacementColor(color);
+    };
+
+    const handleResetReplacement = () => {
+        setReplacementEnabled(false);
+        setSourceColor(null);
+        setReplacementColor('#00ff00');
+        setReplacementThreshold(30);
+        setModifiedThumbnailUrl(null);
     };
 
     return (
@@ -255,10 +265,10 @@ export default function VideoPreview() {
         <div className="image-container">
             <div className="preview-panel">
                 <h3>Original Image</h3>
-                
+
                 <img
                     ref={imageRef}
-                    src={modifiedThumbnailUrl || thumbnailUrl}
+                    src={replacementEnabled && modifiedThumbnailUrl ? modifiedThumbnailUrl : thumbnailUrl}
                     onLoad={updatePreview}
                     onClick={handleImageClick}
                     className="selectable-thumbnail"
@@ -278,6 +288,9 @@ export default function VideoPreview() {
             onReplacementColorChange={handleReplacementColorChange}
             replacementThreshold={replacementThreshold}
             onReplacementThresholdChange={setReplacementThreshold}
+            replacementEnabled={replacementEnabled}
+            onReplacementEnabledChange={setReplacementEnabled}
+            onResetReplacement={handleResetReplacement}
         />
 
         <div className="processing-controls">
