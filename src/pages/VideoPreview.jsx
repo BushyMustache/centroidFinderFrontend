@@ -25,6 +25,7 @@ export default function VideoPreview() {
     const [replacementColor, setReplacementColor] = useState('#00ff00')
     const [replacementThreshold, setReplacementThreshold] = useState(30)
     const [replacementEnabled, setReplacementEnabled] = useState(false)
+    const [modifiedThumbnailUrl, setModifiedThumbnailUrl] = useState(null);
 
     const imageRef = useRef(null);
     const canvasRef = useRef(null);
@@ -84,9 +85,13 @@ export default function VideoPreview() {
     }, [updatePreview]);
 
     useEffect(() => {
-    setTimestamp(0);
-    setDuration(0);
+        setTimestamp(0);
+        setDuration(0);
     }, [filename]);
+
+    useEffect(() => {
+        setModifiedThumbnailUrl(null);
+    }, [thumbnailUrl]);
 
     async function handleProcessVideo() {
         if (processing || jobId) return;
@@ -158,16 +163,14 @@ export default function VideoPreview() {
     }
 
     const handleReplacementColorChange = (color) => {
+        if (typeof color !== 'string') return;
         setReplacementColor(color);
-
         if (!sourceColor || !thumbnailUrl) return;
-
         const originalImage = new Image();
 
         originalImage.onload = () => {
             const canvas = document.createElement("canvas");
             const context = canvas.getContext("2d");
-
             canvas.width = originalImage.naturalWidth;
             canvas.height = originalImage.naturalHeight;
 
@@ -177,11 +180,17 @@ export default function VideoPreview() {
                 0, 0, canvas.width, canvas.height
             );
 
-            replaceColor(imageData, sourceColor, color, replacementThreshold);
+            replaceColor(
+                imageData,
+                sourceColor,
+                color,
+                replacementThreshold
+            );
 
             context.putImageData(imageData, 0, 0);
-
-            imageRef.current.src = canvas.toDataURL("image/png");
+            setModifiedThumbnailUrl(
+                canvas.toDataURL("image/png")
+            );
         };
 
         originalImage.src = thumbnailUrl;
@@ -197,8 +206,6 @@ export default function VideoPreview() {
         >
             Back to Videos
         </button>
-        <h1>Video Preview</h1>
-        <h2>{filename}</h2>
 
         <video
             key={filename}
@@ -225,23 +232,13 @@ export default function VideoPreview() {
                 <h3>Original Image</h3>
                 <img
                     ref={imageRef}
-                    src={thumbnailUrl}
+                    src={modifiedThumbnailUrl || thumbnailUrl}
                     onLoad={updatePreview}
                     onClick={handleImageClick}
                     className="selectable-thumbnail"
                     alt="Original video frame"
                 />
             </div>
-            {sourceColor && (
-                <div className="selected-color">
-                    <div
-                        className="color-swatch"
-                        style={{ backgroundColor: sourceColor }}
-                    />
-
-                    <span>Selected color: {sourceColor}</span>
-                </div>
-            )}
 
             <div className="preview-panel">
                 <h3>Binarized Preview</h3>
@@ -253,6 +250,8 @@ export default function VideoPreview() {
             sourceColor={sourceColor}
             replacementColor={replacementColor}
             onReplacementColorChange={handleReplacementColorChange}
+            replacementThreshold={replacementThreshold}
+            onReplacementThresholdChange={setReplacementThreshold}
         />
 
         <div className="processing-controls">

@@ -1,4 +1,4 @@
-export default function ColorReplacement({sourceColor, replacementColor, onReplacementColorChange}) {
+export default function ColorReplacement({sourceColor, replacementColor, onReplacementColorChange, replacementThreshold, onReplacementThresholdChange}) {
     return (
         <div className="color-replacement">
             <h3>Color Replacement</h3>
@@ -33,6 +33,24 @@ export default function ColorReplacement({sourceColor, replacementColor, onRepla
 
                     <span>{replacementColor}</span>
                 </div>
+            </div>
+
+            {/* Replacement threshold outside replacement-colors */}
+            <div className="replacement-threshold">
+                <label>
+                    Replacement Threshold: {replacementThreshold}
+                </label>
+
+                <input
+                    type="range"
+                    min={0}
+                    max={442}
+                    step={1}
+                    value={replacementThreshold}
+                    onChange={(event) =>
+                        onReplacementThresholdChange(Number(event.target.value))
+                    }
+                />
             </div>
         </div>
     );
