@@ -14,5 +14,5 @@ export default function ColorPicker({ color, onColorChange }) {
 
             <span>{color}</span>
         </div>
-    )
+    );
 }

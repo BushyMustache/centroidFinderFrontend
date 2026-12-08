@@ -14,5 +14,5 @@ export default function ThresholdSlider({ threshold, onThresholdChange }) {
                 onChange={(event) => onThresholdChange(Number(event.target.value))}
             />
         </div>
-    )
+    );
 }
